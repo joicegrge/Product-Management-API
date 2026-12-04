@@ -123,33 +123,50 @@ If the request cannot be decoded or any validation rule fails, the handler retur
 
 The handler uses the same generic error message for JSON binding and validation failures; it does not expose internal parser or validator details.
 
-## Understanding JSON Binding and Validation
+## Binding and Validation
 
-**JSON binding** means decoding a JSON request body into a Go value. The endpoint declares a `Product` variable and passes its address to Gin:
+**JSON binding** is the process of reading a JSON request body and filling a Go value with the data. In this API, Gin binds the request body to a `Product` value.
+
+The `json` tags on `Product` fields map JSON keys to Go fields. For example, JSON key `productName` maps to the Go field `ProductName`, and `price` maps to `Price`. The names can differ because the JSON tags specify the wire format explicitly.
+
+`ShouldBindJSON()` reads and decodes the request body as JSON. Once values have been mapped to the struct, Gin checks the `binding` tags:
+
+- `required` means the value must be present and non-empty (for numeric fields, it must not be zero).
+- `min=3` means a string must contain at least three characters.
+- `gt=0` means a number must be greater than zero.
+- `gte=0` means a number must be greater than or equal to zero.
+- `email` checks that a string has a valid email format.
+
+These are the tags defined on the actual struct:
+
+```go
+ProductName string  `json:"productName" binding:"required,min=3"`
+Price       float64 `json:"price" binding:"required,gt=0"`
+Stock       int     `json:"stock" binding:"gte=0"`
+Email       string  `json:"email" binding:"required,email"`
+```
+
+The handler calls Gin and handles any returned error before preparing a success response:
 
 ```go
 var product Product
 if err := c.ShouldBindJSON(&product); err != nil {
-    c.JSON(400, gin.H{"error": "Invalid product data. Check the request body and required fields."})
-    return
+	c.JSON(400, gin.H{"error": "Invalid product data. Check the request body and required fields."})
+	return
 }
+
+c.JSON(201, gin.H{
+	"message": "Product created successfully",
+	"product": product,
+})
 ```
 
-`ShouldBindJSON()` reads the request body as JSON and maps keys such as `productName` and `price` to the corresponding struct fields using their JSON tags. It then applies the rules in each field's `binding` tag. For example:
+There are two different reasons `ShouldBindJSON()` can return an error:
 
-```go
-ProductName string `json:"productName" binding:"required,min=3"`
-Price       float64 `json:"price" binding:"required,gt=0"`
-```
+- **JSON decoding errors** happen before validation, when the body is not valid JSON or a JSON value cannot be decoded into its Go type. For example, a string such as `"29.99"` cannot be decoded into the `float64` `Price` field.
+- **Validation errors** happen after successful decoding, when a decoded value does not satisfy a `binding` rule. Examples include a product name shorter than three characters, a negative price, or an invalid email address.
 
-For `ProductName`, the value must be provided and contain at least three characters. For `Price`, it must be provided and greater than zero.
-
-There are two kinds of failure the handler treats the same way:
-
-- **JSON decoding or binding errors:** The body is malformed JSON, or a value cannot be decoded into its Go type. For instance, a string value for `price` cannot be decoded as a `float64`.
-- **Validation errors:** JSON decoding succeeds, but a value violates a binding rule, such as a two-character product name or an invalid email address.
-
-In either case, `ShouldBindJSON()` returns an error. The handler sends the generic HTTP 400 response and immediately returns. That return prevents the success response from being sent after a failed bind. If binding and validation both succeed, the handler returns HTTP 201 with a success message and the bound product.
+For either kind of error, the handler returns HTTP `400 Bad Request` with the same generic JSON error message, then returns from the function so it cannot also send a success response. If decoding and validation succeed, it returns HTTP `201 Created` with a success message and the bound product. The handler returns the product in the response; it does not save it.
 
 ## Postman Testing
 
