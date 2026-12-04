@@ -186,23 +186,28 @@ Add your screenshots to `Postman_Screenshots/` using these filenames. The image 
 
 ### Test 1 – Valid Product
 
-![Valid Product](Postman_Screenshots/Test_1_Valid_Product.png)
+<img width="1600" height="851" alt="WhatsApp Image 2026-12-04 at 1 34 23 PM" src="https://github.com/user-attachments/assets/f18d41a2-55b5-4c3c-adc9-fd2be49d39cd" />
+
 
 ### Test 2 – Invalid Product Name
 
-![Invalid Product Name](Postman_Screenshots/Test_2_Invalid_Product_Name.png)
+<img width="1600" height="851" alt="WhatsApp Image 2026-12-04 at 1 34 58 PM" src="https://github.com/user-attachments/assets/ec5ac739-84a5-45df-9aec-5a9b8ac1075e" />
+
 
 ### Test 3 – Invalid Email
 
-![Invalid Email](Postman_Screenshots/Test_3_Invalid_Email.png)
+<img width="1600" height="852" alt="WhatsApp Image 2026-12-04 at 1 35 32 PM" src="https://github.com/user-attachments/assets/a090bdda-8e5a-48cb-8527-4a78b7195f3d" />
+
 
 ### Test 4 – Negative Price
 
-![Negative Price](Postman_Screenshots/Test_4_Negative_Price.png)
+<img width="1600" height="853" alt="WhatsApp Image 2026-12-04 at 1 36 03 PM" src="https://github.com/user-attachments/assets/8a032667-f064-4daa-aa0d-3f30d3d35831" />
+
 
 ### Test 5 – Incorrect Price Data Type
 
-![Incorrect Price Data Type](Postman_Screenshots/Test_5_Incorrect_Price_Data_Type.png)
+<img width="1600" height="848" alt="WhatsApp Image 2026-12-04 at 1 36 35 PM" src="https://github.com/user-attachments/assets/7940e3aa-1b12-4f87-b1ed-9da68c7c28b4" />
+
 
 ## Important Note
 
